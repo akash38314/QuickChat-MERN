@@ -1,22 +1,19 @@
-
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
-  base: '/QuickChat-MERN/',
+  base: "/",
 
   plugins: [
     react(),
-    tailwindcss()
+    tailwindcss(),
   ],
 
   server: {
     port: 5173,
     strictPort: true,
-    hmr: {
-      overlay: false,
-    },
+
     proxy: {
       "/api": {
         target: "http://localhost:5000",
@@ -27,7 +24,7 @@ export default defineConfig({
   },
 
   build: {
-    outDir: 'dist',
+    outDir: "dist",
     chunkSizeWarningLimit: 1600,
-  }
-})
+  },
+});

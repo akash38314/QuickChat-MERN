@@ -5,64 +5,108 @@ import cors from "cors";
 import { Server } from "socket.io";
 import http from "http";
 
-// Router Imports
+// Router imports
 import userRouter from "./routes/userRoutes.js";
 import messageRouter from "./routes/messageRoutes.js";
 
+// Environment configuration
 dotenv.config();
 
 const app = express();
 const server = http.createServer(app);
 
-// 1. LIVE URL DEFINITION
-// Yahan humne aapka exact live Netlify link dala hai
+// Allowed frontend origins
 const allowedOrigins = [
-    "http://localhost:5173", 
-    "https://aesthetic-klepon-7aa9d7.netlify.app" 
-];
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+].filter(Boolean);
 
-// 2. SOCKET SETUP
-export const userSocketMap = {}; 
+// CORS configuration
+const corsOptions = {
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+};
+
+// Socket.IO configuration
+export const userSocketMap = Object.create(null);
+
 export const io = new Server(server, {
-    cors: { 
-        origin: allowedOrigins, 
-        credentials: true,
-        methods: ["GET", "POST"]
-    }
+  cors: corsOptions,
 });
 
-export const getReceiverSocketId = (userId) => userSocketMap[userId];
+export const getReceiverSocketId = (userId) => {
+  return userSocketMap[userId];
+};
 
+// Socket.IO connection
 io.on("connection", (socket) => {
-    const userId = socket.handshake.query.userId;
-    if (userId) userSocketMap[userId] = socket.id;
+  const userId = socket.handshake.query.userId;
+
+  if (typeof userId === "string" && userId) {
+    userSocketMap[userId] = socket.id;
+  }
+
+  io.emit("getOnlineUsers", Object.keys(userSocketMap));
+
+  socket.on("disconnect", () => {
+    if (userSocketMap[userId] === socket.id) {
+      delete userSocketMap[userId];
+    }
+
     io.emit("getOnlineUsers", Object.keys(userSocketMap));
-
-    socket.on("disconnect", () => {
-        delete userSocketMap[userId];
-        io.emit("getOnlineUsers", Object.keys(userSocketMap));
-    });
+  });
 });
 
-// 3. Middlewares
+// Middlewares
+app.use(cors(corsOptions));
+
 app.use(express.json({ limit: "5mb" }));
-// CORS Middleware jo frontend requests allow karega
-app.use(cors({ 
-    origin: allowedOrigins, 
-    credentials: true 
-}));
 
-// 4. Routes Mount
-app.use("/api/auth", userRouter);      
-app.use("/api/messages", messageRouter); 
-
-// 5. DB Connection
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log("✅ MongoDB Connected Successfully"))
-    .catch((err) => console.log("❌ MongoDB Connection Error:", err));
-
-// 6. Server Start
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-    console.log(`🚀 Server running on port ${PORT}`);
+// Root route
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "QuickChat API is running",
+  });
 });
+
+// Health check route
+app.get("/api/health", (req, res) => {
+  const isConnected = mongoose.connection.readyState === 1;
+
+  res.status(isConnected ? 200 : 503).json({
+    success: isConnected,
+    server: "running",
+    database: isConnected ? "connected" : "disconnected",
+  });
+});
+
+// API routes
+app.use("/api/auth", userRouter);
+app.use("/api/messages", messageRouter);
+
+// Port configuration
+const PORT = process.env.PORT || 5000;
+
+// Start server after database connection
+const startServer = async () => {
+  try {
+    if (!process.env.MONGODB_URI) {
+      throw new Error("MONGODB_URI is missing");
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI);
+
+    console.log("✅ MongoDB Connected Successfully");
+
+    server.listen(PORT, "0.0.0.0", () => {
+      console.log(`🚀 Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("❌ Server Startup Error:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();

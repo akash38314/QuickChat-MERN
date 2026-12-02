@@ -1,15 +1,336 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
 
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap");
 
 @import "tailwindcss";
 
+/* Global styles */
 
-*{
+:root {
   font-family: "Outfit", sans-serif;
+  color: #ffffff;
+  background-color: #1c1631;
+  color-scheme: dark;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-::-webkit-scrollbar{
-  display: none;
+* {
+  box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
 
+body {
+  min-height: 100vh;
+  background: #1c1631;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #7c3aed;
+  color: #ffffff;
+}
+
+/* Scrollbar */
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #514568 transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #514568;
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #8b5cf6;
+}
+
+/* Page transitions */
+
+@keyframes qcFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in {
+  animation: qcFadeIn 0.3s ease-out both;
+}
+
+/* Logo animation */
+
+@keyframes qcLogoFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-8px) rotate(2deg);
+  }
+}
+
+@keyframes qcLogoPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+
+  75%, 100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+.qc-logo {
+  position: relative;
+  animation: qcLogoFloat 6s ease-in-out infinite;
+}
+
+.qc-logo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(167, 139, 250, 0.5);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: qcLogoPulse 4s ease-out infinite;
+}
+
+/* Brand typography */
+
+@keyframes qcBrandShine {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.qc-brand-gradient {
+  color: #a78bfa;
+
+  background: linear-gradient(
+    100deg,
+    #a78bfa,
+    #ddd6fe,
+    #8b5cf6,
+    #a78bfa
+  );
+
+  background-size: 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  animation: qcBrandShine 8s ease-in-out infinite;
+}
+
+/* Staggered entrance */
+
+@keyframes qcRevealUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qc-reveal {
+  animation: qcRevealUp 0.8s
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.qc-delay-1 {
+  animation-delay: 0.15s;
+}
+
+.qc-delay-2 {
+  animation-delay: 0.3s;
+}
+
+.qc-delay-3 {
+  animation-delay: 0.45s;
+}
+
+/* Login form */
+
+.qc-form {
+  animation: qcRevealUp 0.9s 0.2s
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Typing indicator */
+
+@keyframes qcTypingDot {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.qc-dot {
+  animation: qcTypingDot 1.8s ease-in-out infinite;
+}
+
+.qc-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.qc-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+/* Ambient background */
+
+@keyframes qcAmbientGlow {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(40px, 30px);
+  }
+}
+
+.qc-ambient {
+  animation: qcAmbientGlow 16s ease-in-out infinite;
+}
+
+.qc-ambient-reverse {
+  animation: qcAmbientGlow 20s ease-in-out infinite reverse;
+}
+
+/* Button interaction */
+
+.qc-submit {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .qc-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+  }
+}
+
+.qc-submit:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Mobile devices */
+
+@media (max-width: 640px) {
+  input,
+  textarea {
+    font-size: 16px;
+  }
+
+  .qc-ambient,
+  .qc-ambient-reverse {
+    animation: none;
+  }
+
+  .qc-logo::before {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .qc-logo,
+  .qc-logo::before,
+  .qc-brand-gradient,
+  .qc-reveal,
+  .qc-form,
+  .qc-dot,
+  .qc-ambient,
+  .qc-ambient-reverse {
+    animation: none !important;
+  }
+
+  .qc-logo::before {
+    opacity: 0;
+  }
+
+  .qc-submit {
+    transition: none;
+  }
+
+  .qc-submit:hover:not(:disabled),
+  .qc-submit:active:not(:disabled) {
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
